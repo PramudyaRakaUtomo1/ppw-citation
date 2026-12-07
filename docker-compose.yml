@@ -1,0 +1,9 @@
+services:
+  citation-dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ppw-citation-dashboard:latest
+    ports:
+      - "${DASHBOARD_PORT:-8503}:8503"
+    restart: unless-stopped

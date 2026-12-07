@@ -1,0 +1,16 @@
+{
+  "tahun_mulai": 2016,
+  "tahun_akhir": 2026,
+  "scopus": "TITLE-ABS-KEY((\"Augmented Reality\" OR \"3D Visualization\" OR \"Interactive Learning Media\" OR \"Mobile Learning\") AND (\"Circulatory System\" OR \"Cardiovascular System\" OR \"Heart Anatomy\" OR heart) AND (\"Educational Technology\" OR \"Biology Learning\" OR \"Learning Assessment\" OR \"Evaluation Quiz\" OR education OR learning OR teaching OR quiz OR assessment)) AND (DOCTYPE(ar) OR DOCTYPE(cp)) AND LANGUAGE(english)",
+  "wos": "TS=(\"Augmented Reality\" OR \"3D Visualization\" OR \"Interactive Learning Media\") AND TS=(\"Circulatory System\" OR \"Cardiovascular System\" OR \"Heart Anatomy\" OR heart) AND TS=(\"Educational Technology\" OR \"Biology Learning\" OR \"Learning Assessment\" OR \"Evaluation Quiz\" OR education OR learning OR teaching OR quiz OR assessment)",
+  "sciencedirect": [
+    {
+      "title": "\"Augmented Reality\" OR \"3D Visualization\"",
+      "qs": "(\"Circulatory System\" OR \"Cardiovascular System\" OR \"Heart Anatomy\" OR heart) AND (education OR learning OR teaching OR quiz OR assessment)"
+    },
+    {
+      "title": "\"Circulatory System\" OR \"Cardiovascular System\" OR \"Heart Anatomy\" OR heart",
+      "qs": "(\"Augmented Reality\" OR \"3D Visualization\" OR \"Interactive Learning Media\" OR \"Educational Technology\") AND (education OR learning OR teaching OR quiz OR assessment)"
+    }
+  ]
+}

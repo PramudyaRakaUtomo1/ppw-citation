@@ -1,0 +1,178 @@
+{
+  "total_nodes": 498,
+  "total_edges": 1008,
+  "crawled_papers": 24,
+  "shared_references_count": 170,
+  "graph_density": 0.004073,
+  "static_subgraph_nodes": 32,
+  "top_5_nodes": [
+    {
+      "Rank": 1,
+      "Judul_Jurnal_atau_Referensi": "SMOTE: Synthetic Minority Over-sampling Technique",
+      "Kategori_Simpul": "Referensi Bersama (>=2 Sitasi)",
+      "PageRank": 0.033167,
+      "Persentase (%)": 3.32,
+      "Sitasi_Masuk (In-Degree)": 49,
+      "Referensi_Keluar (Out-Degree)": 0,
+      "Penulis": "Nitesh V. Chawla, Kevin W. Bowyer, Lawrence Hall et al.",
+      "Tahun": "2002",
+      "Wadah_Jurnal": "Journal of Artificial Intelligence Research",
+      "DOI": "10.1613/jair.953",
+      "Sitasi_Global_OpenAlex": 41921
+    },
+    {
+      "Rank": 2,
+      "Judul_Jurnal_atau_Referensi": "Text categorization with Support Vector Machines: Learning with many relevant features",
+      "Kategori_Simpul": "Referensi Bersama (>=2 Sitasi)",
+      "PageRank": 0.027388,
+      "Persentase (%)": 2.74,
+      "Sitasi_Masuk (In-Degree)": 23,
+      "Referensi_Keluar (Out-Degree)": 0,
+      "Penulis": "Thorsten Joachims",
+      "Tahun": "1998",
+      "Wadah_Jurnal": "Lecture notes in computer science",
+      "DOI": "10.1007/bfb0026683",
+      "Sitasi_Global_OpenAlex": 9135
+    },
+    {
+      "Rank": 3,
+      "Judul_Jurnal_atau_Referensi": "Glove: Global Vectors for Word Representation",
+      "Kategori_Simpul": "Referensi Bersama (>=2 Sitasi)",
+      "PageRank": 0.02535,
+      "Persentase (%)": 2.54,
+      "Sitasi_Masuk (In-Degree)": 32,
+      "Referensi_Keluar (Out-Degree)": 0,
+      "Penulis": "Jeffrey Pennington, Richard Socher, Christopher D. Manning",
+      "Tahun": "2014",
+      "Wadah_Jurnal": "Conference on Empirical Methods in Natural Language Processing (EMNLP)",
+      "DOI": "10.3115/v1/d14-1162",
+      "Sitasi_Global_OpenAlex": 43103
+    },
+    {
+      "Rank": 4,
+      "Judul_Jurnal_atau_Referensi": "Scikit-learn: Machine Learning in Python",
+      "Kategori_Simpul": "Referensi Bersama (>=2 Sitasi)",
+      "PageRank": 0.015184,
+      "Persentase (%)": 1.52,
+      "Sitasi_Masuk (In-Degree)": 13,
+      "Referensi_Keluar (Out-Degree)": 0,
+      "Penulis": "PedregosaFabian, VaroquauxGaël, GramfortAlexandre et al.",
+      "Tahun": "2011",
+      "Wadah_Jurnal": "Journal of Machine Learning Research",
+      "DOI": "",
+      "Sitasi_Global_OpenAlex": 71516
+    },
+    {
+      "Rank": 5,
+      "Judul_Jurnal_atau_Referensi": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+      "Kategori_Simpul": "Referensi Bersama (>=2 Sitasi)",
+      "PageRank": 0.013607,
+      "Persentase (%)": 1.36,
+      "Sitasi_Masuk (In-Degree)": 15,
+      "Referensi_Keluar (Out-Degree)": 0,
+      "Penulis": "Yinhan Liu, Ott, Myle, Goyal, Naman et al.",
+      "Tahun": "2019",
+      "Wadah_Jurnal": "arXiv",
+      "DOI": "10.48550/arxiv.1907.11692",
+      "Sitasi_Global_OpenAlex": 43196
+    }
+  ],
+  "power_trace": [
+    {
+      "Iterasi": 0,
+      "Delta_Konvergensi": 1.0,
+      "Simpul_Tertinggi": "Exploring and monitoring the reasons for hesitatio",
+      "Skor_Tertinggi": 0.002008
+    },
+    {
+      "Iterasi": 1,
+      "Delta_Konvergensi": 0.56881244,
+      "Simpul_Tertinggi": "SMOTE: Synthetic Minority Over-sampling Technique",
+      "Skor_Tertinggi": 0.03357
+    },
+    {
+      "Iterasi": 2,
+      "Delta_Konvergensi": 0.10035327,
+      "Simpul_Tertinggi": "SMOTE: Synthetic Minority Over-sampling Technique",
+      "Skor_Tertinggi": 0.034717
+    },
+    {
+      "Iterasi": 3,
+      "Delta_Konvergensi": 0.04100136,
+      "Simpul_Tertinggi": "SMOTE: Synthetic Minority Over-sampling Technique",
+      "Skor_Tertinggi": 0.03319
+    },
+    {
+      "Iterasi": 4,
+      "Delta_Konvergensi": 0.00715519,
+      "Simpul_Tertinggi": "SMOTE: Synthetic Minority Over-sampling Technique",
+      "Skor_Tertinggi": 0.033024
+    },
+    {
+      "Iterasi": 5,
+      "Delta_Konvergensi": 0.00267765,
+      "Simpul_Tertinggi": "SMOTE: Synthetic Minority Over-sampling Technique",
+      "Skor_Tertinggi": 0.033171
+    },
+    {
+      "Iterasi": 6,
+      "Delta_Konvergensi": 0.00057297,
+      "Simpul_Tertinggi": "SMOTE: Synthetic Minority Over-sampling Technique",
+      "Skor_Tertinggi": 0.033177
+    },
+    {
+      "Iterasi": 7,
+      "Delta_Konvergensi": 0.00019323,
+      "Simpul_Tertinggi": "SMOTE: Synthetic Minority Over-sampling Technique",
+      "Skor_Tertinggi": 0.033167
+    },
+    {
+      "Iterasi": 8,
+      "Delta_Konvergensi": 3.788e-05,
+      "Simpul_Tertinggi": "SMOTE: Synthetic Minority Over-sampling Technique",
+      "Skor_Tertinggi": 0.033166
+    },
+    {
+      "Iterasi": 9,
+      "Delta_Konvergensi": 1.556e-05,
+      "Simpul_Tertinggi": "SMOTE: Synthetic Minority Over-sampling Technique",
+      "Skor_Tertinggi": 0.033167
+    },
+    {
+      "Iterasi": 10,
+      "Delta_Konvergensi": 2.79e-06,
+      "Simpul_Tertinggi": "SMOTE: Synthetic Minority Over-sampling Technique",
+      "Skor_Tertinggi": 0.033167
+    },
+    {
+      "Iterasi": 11,
+      "Delta_Konvergensi": 1.17e-06,
+      "Simpul_Tertinggi": "SMOTE: Synthetic Minority Over-sampling Technique",
+      "Skor_Tertinggi": 0.033167
+    },
+    {
+      "Iterasi": 12,
+      "Delta_Konvergensi": 2.3e-07,
+      "Simpul_Tertinggi": "SMOTE: Synthetic Minority Over-sampling Technique",
+      "Skor_Tertinggi": 0.033167
+    },
+    {
+      "Iterasi": 13,
+      "Delta_Konvergensi": 9e-08,
+      "Simpul_Tertinggi": "SMOTE: Synthetic Minority Over-sampling Technique",
+      "Skor_Tertinggi": 0.033167
+    },
+    {
+      "Iterasi": 14,
+      "Delta_Konvergensi": 2e-08,
+      "Simpul_Tertinggi": "SMOTE: Synthetic Minority Over-sampling Technique",
+      "Skor_Tertinggi": 0.033167
+    },
+    {
+      "Iterasi": 15,
+      "Delta_Konvergensi": 1e-08,
+      "Simpul_Tertinggi": "SMOTE: Synthetic Minority Over-sampling Technique",
+      "Skor_Tertinggi": 0.033167
+    }
+  ]
+}

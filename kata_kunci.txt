@@ -1,0 +1,15 @@
+Kata Kunci dari Abstrak Proposal:
+File sumber: D:\Mata Kuliah\Semester 5\Metopenn\BBC News\Proposal\24-140_Badruz Zaman Ash Sholih_Proposal.pdf
+Judul Proposal: ANALISIS PERBANDINGAN ALGORITMA SUPPORT VECTOR MACHINE DAN MULTINOMIAL NAIVE BAYES PADA KLASIFIKASI KATEGORI BERITA BBC NEWS DENGAN SMOTE
+
+Kata Kunci Asli (Abstrak Halaman ii):
+Klasifikasi Teks, BBC News, TF-IDF, Support Vector Machine, Multinomial Naive Bayes, SMOTE.
+
+Padanan Kueri Boolean Bahasa Inggris (untuk Crawling Scopus, WoS, & ScienceDirect):
+("text classification" OR "news classification")
+AND
+"TF-IDF"
+AND
+("Support Vector Machine" OR "SVM" OR "Multinomial Naive Bayes" OR "Naive Bayes")
+AND
+("BBC News" OR "SMOTE")

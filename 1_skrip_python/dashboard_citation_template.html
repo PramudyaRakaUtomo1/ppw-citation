@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Analisis Sitasi Jurnal</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --panel: #fff;
+      --bg: #f4f7fb;
+      --blue: #2874d0;
+      --orange: #e5823a;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--bg); }
+    header { padding: 28px clamp(18px, 5vw, 64px) 20px; background: #10233f; color: #fff; }
+    header p { margin: 6px 0 0; color: #b9c9df; }
+    h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); }
+    main { max-width: 1500px; margin: auto; padding: 22px clamp(14px, 3vw, 36px) 40px; }
+    .cards { display: grid; grid-template-columns: repeat(4, minmax(130px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .card, .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 3px 12px #17203308; }
+    .card { padding: 16px; }
+    .card span { display: block; color: var(--muted); font-size: 13px; }
+    .card strong { display: block; margin-top: 6px; font-size: 24px; }
+    .panel { padding: 18px; margin-bottom: 16px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    button, select, input { font: inherit; }
+    button { cursor: pointer; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); padding: 9px 13px; }
+    button.active { background: var(--blue); border-color: var(--blue); color: white; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 12px; }
+    .control { display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
+    .control input[type="search"], .control select { min-width: 190px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: white; }
+    .control input[type="range"] { width: 150px; }
+    .canvas-wrap { position: relative; height: min(68vh, 680px); min-height: 420px; border: 1px solid var(--line); border-radius: 10px; background: #fbfdff; overflow: hidden; }
+    canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    canvas.dragging { cursor: grabbing; }
+    .hint { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+    .details { min-height: 42px; margin-top: 12px; padding: 10px 12px; background: #f6f8fc; border-radius: 8px; color: var(--muted); font-size: 13px; }
+    .details strong { color: var(--ink); }
+    .lower { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, .7fr); gap: 16px; }
+    h2 { font-size: 18px; margin: 0 0 12px; }
+    .table-wrap { max-height: 420px; overflow: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { position: sticky; top: 0; background: #f7f9fc; color: #475569; }
+    td.num { text-align: right; white-space: nowrap; }
+    .note { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .detail-panel { margin-top: 16px; }
+    .detail-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .download-button { display: inline-block; text-decoration: none; font-weight: 700; }
+    .detail-table-wrap { max-height: 520px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+    .detail-table-wrap table { min-width: 920px; }
+    .data-tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+    .data-tab { border: none; border-bottom: 3px solid transparent; border-radius: 0; padding: 10px 4px; background: transparent; color: var(--muted); }
+    .data-tab.active { color: #e33d5a; border-bottom-color: #e33d5a; }
+    .table-toolbar { display: flex; justify-content: space-between; gap: 12px; align-items: end; margin-bottom: 12px; }
+    .table-toolbar input { min-width: 260px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 7px; }
+    .data-table-wrap { max-height: 520px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+    .data-table-wrap table { min-width: 900px; }
+    @media (max-width: 760px) {
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .lower { grid-template-columns: 1fr; }
+      .canvas-wrap { min-height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Analisis Sitasi & Hubungan Jurnal</h1>
+    <p>Jaringan kositasi dan kopling bibliografis dari PDF yang berhasil diekstrak.</p>
+  </header>
+  <main>
+    <section class="cards" id="summary"></section>
+    <section class="panel">
+      <div class="tabs">
+        <button class="active" data-mode="cocitation">Kositasi jurnal</button>
+        <button data-mode="coupling">Kopling bibliografis</button>
+        <button data-mode="directed">Sitasi berarah (Jurnal → Referensi)</button>
+      </div>
+      <div class="toolbar">
+        <label class="control">Cari jurnal
+          <input id="search" type="search" placeholder="Ketik nama jurnal...">
+        </label>
+        <label class="control">Jumlah jurnal maksimum
+          <select id="limit">
+            <option value="20">20 jurnal</option>
+            <option value="40" selected>40 jurnal</option>
+            <option value="70">70 jurnal</option>
+            <option value="100">100 jurnal</option>
+          </select>
+        </label>
+        <label class="control">Batas minimum hubungan <span id="threshold-label"></span>
+          <input id="threshold" type="range" min="1" value="1">
+        </label>
+        <button id="fit">Atur ulang tampilan</button>
+      </div>
+      <div class="canvas-wrap"><canvas id="network"></canvas></div>
+      <p class="hint">Ukuran simpul menunjukkan total kekuatan hubungan; ketebalan garis menunjukkan kekuatan hubungan antar jurnal. Seret simpul atau latar, scroll untuk zoom, klik simpul untuk detail.</p>
+      <div class="details" id="details">Pilih simpul untuk melihat detail jurnal dan koneksinya.</div>
+    </section>
+    <div class="lower">
+      <section class="panel">
+        <h2 id="ranking-title">Jurnal dengan skor kositasi tertinggi</h2>
+        <div class="table-wrap"><table><thead><tr><th>#</th><th>Jurnal</th><th class="num">Skor</th></tr></thead><tbody id="ranking"></tbody></table></div>
+      </section>
+      <section class="panel">
+        <h2>Interpretasi metrik</h2>
+        <p class="note"><strong>Kositasi:</strong> dua jurnal terhubung jika referensinya ditemukan bersama dalam daftar pustaka paper yang dianalisis. Bobot garis adalah jumlah kemunculan bersama.</p>
+        <p class="note"><strong>Kopling bibliografis:</strong> dua jurnal terhubung jika paper dari kedua jurnal mengutip referensi yang sama. Bobot garis adalah jumlah referensi unik bersama di antara PDF yang dianalisis.</p>
+        <p class="note">Graph hanya menampilkan jurnal dan hubungan yang terdeteksi dari PDF yang tersedia. Referensi tanpa metadata jurnal atau PDF yang gagal dibaca tidak masuk ke jaringan jurnal.</p>
+      </section>
+    </div>
+    <section class="panel detail-panel">
+      <div class="detail-toolbar">
+        <h2 id="detail-title">Lihat Tabel Detail Kositasi (Co-Citation)</h2>
+        <button id="download-detail" class="download-button" type="button">Unduh CSV</button>
+      </div>
+      <div class="detail-table-wrap">
+        <table>
+          <thead id="detail-head"></thead>
+          <tbody id="detail-body"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel data-panel">
+      <div class="data-tabs">
+        <button class="data-tab active" data-table="crawled" type="button">Jurnal Hasil Crawling (<span id="crawled-count">0</span>)</button>
+        <button class="data-tab" data-table="references" type="button">Referensi per Jurnal (<span id="references-count">0</span>)</button>
+        <button class="data-tab" data-table="ranking" type="button">Semua Peringkat Graf (<span id="ranking-count">0</span>)</button>
+      </div>
+      <div class="table-toolbar">
+        <label class="control">Cari data
+          <input id="table-search" type="search" placeholder="Ketik judul, jurnal, penulis, atau referensi...">
+        </label>
+        <button id="download-table" class="download-button" type="button">Unduh CSV</button>
+      </div>
+      <div class="data-table-wrap">
+        <table>
+          <thead id="data-table-head"></thead>
+          <tbody id="data-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script>
+    const DATA = {{DASHBOARD_DATA}};
+    const canvas = document.getElementById("network");
+    const ctx = canvas.getContext("2d");
+    const summary = document.getElementById("summary");
+    const rankingBody = document.getElementById("ranking");
+    const details = document.getElementById("details");
+    const thresholdInput = document.getElementById("threshold");
+    const limitInput = document.getElementById("limit");
+    const searchInput = document.getElementById("search");
+    let mode = "cocitation";
+    let view = { nodes: [], edges: [], scale: 1, x: 0, y: 0 };
+    let drag = null;
+    let hovered = null;
+
+    const formats = new Intl.NumberFormat("id-ID");
+    function graphData() { return DATA.graphs[mode]; }
+    function cleanName(value) { return String(value || "").replaceAll("&amp;", "&"); }
+    function sizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * ratio);
+      canvas.height = Math.round(rect.height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      draw();
+    }
+    function draw() {
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width, h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      ctx.translate(view.x, view.y);
+      ctx.scale(view.scale, view.scale);
+      for (const edge of view.edges) {
+        const a = view.nodes.find(n => n.id === edge.source);
+        const b = view.nodes.find(n => n.id === edge.target);
+        if (!a || !b) continue;
+        const max = Math.max(1, view.maxWeight || 1);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = "#94a3b8";
+        ctx.globalAlpha = 0.18 + 0.58 * edge.weight / max;
+        ctx.lineWidth = 0.7 + 4 * edge.weight / max;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        if (mode === "directed") {
+          const angle = Math.atan2(b.y - a.y, b.x - a.x);
+          const bx = b.x - Math.cos(angle) * (b.radius + 2);
+          const by = b.y - Math.sin(angle) * (b.radius + 2);
+          ctx.beginPath();
+          ctx.moveTo(bx, by);
+          ctx.lineTo(bx - 7 * Math.cos(angle - Math.PI / 6), by - 7 * Math.sin(angle - Math.PI / 6));
+          ctx.moveTo(bx, by);
+          ctx.lineTo(bx - 7 * Math.cos(angle + Math.PI / 6), by - 7 * Math.sin(angle + Math.PI / 6));
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      }
+      for (const node of view.nodes) {
+        const selected = node.id === hovered;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, node.radius + (selected ? 3 : 0), 0, Math.PI * 2);
+        const directedColor = mode === "directed"
+          ? (node.local ? "#e5823a" : "#2874d0")
+          : "#2874d0";
+        ctx.fillStyle = selected ? "#f59e0b" : directedColor;
+        ctx.fill();
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        const showLabel = mode !== "directed"
+          ? view.nodes.length <= 55 || selected
+          : node.local || selected;
+        if (showLabel) {
+          ctx.font = selected ? "bold 11px Segoe UI, sans-serif" : "10px Segoe UI, sans-serif";
+          ctx.fillStyle = "#172033";
+          ctx.textAlign = "center";
+          const maxLength = mode === "directed" ? 34 : 32;
+          ctx.fillText(node.label.length > maxLength ? node.label.slice(0, maxLength - 3) + "..." : node.label, node.x, node.y + node.radius + 13);
+        }
+      }
+      ctx.restore();
+    }
+    function initialize() {
+      const source = graphData();
+      const query = searchInput.value.trim().toLowerCase();
+      const maxNodes = Number(limitInput.value);
+      const minEdge = Number(thresholdInput.value);
+      const eligibleEdges = source.edges.filter(e => e.weight >= minEdge);
+      const strength = new Map();
+      for (const edge of eligibleEdges) {
+        strength.set(edge.source, (strength.get(edge.source) || 0) + edge.weight);
+        strength.set(edge.target, (strength.get(edge.target) || 0) + edge.weight);
+      }
+      let chosen = [...strength.keys()]
+        .filter(id => !query || cleanName(source.nodes[id].label).toLowerCase().includes(query))
+        .sort((a, b) => strength.get(b) - strength.get(a))
+        .slice(0, maxNodes);
+      const chosenSet = new Set(chosen);
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width, h = rect.height;
+      const nodes = chosen.map((id, i) => {
+        const angle = 2 * Math.PI * i / Math.max(1, chosen.length);
+        const radius = Math.min(w, h) * 0.32;
+        const rawLabel = mode === "directed"
+          ? (source.nodes[id].title || source.nodes[id].journal || source.nodes[id].label)
+          : source.nodes[id].label;
+        const visibleLabel = cleanName(rawLabel);
+        return {
+          id, label: visibleLabel,
+          title: source.nodes[id].title || source.nodes[id].label,
+          journal: source.nodes[id].journal || "",
+          local: !!source.nodes[id].local,
+          strength: strength.get(id) || 0,
+          x: w / 2 + Math.cos(angle) * radius,
+          y: h / 2 + Math.sin(angle) * radius,
+          radius: 5 + Math.min(13, Math.sqrt(strength.get(id) || 0) * 0.7)
+        };
+      });
+      const edges = eligibleEdges.filter(e => chosenSet.has(e.source) && chosenSet.has(e.target));
+      const maxWeight = Math.max(1, ...edges.map(e => e.weight));
+      const byId = new Map(nodes.map(n => [n.id, n]));
+      for (let step = 0; step < 140; step++) {
+        const forces = new Map(nodes.map(n => [n.id, { x: 0, y: 0 }]));
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            const a = nodes[i], b = nodes[j];
+            let dx = a.x - b.x, dy = a.y - b.y;
+            const distance2 = Math.max(80, dx * dx + dy * dy);
+            const force = 1200 / distance2;
+            dx = dx / Math.sqrt(distance2) * force;
+            dy = dy / Math.sqrt(distance2) * force;
+            forces.get(a.id).x += dx; forces.get(a.id).y += dy;
+            forces.get(b.id).x -= dx; forces.get(b.id).y -= dy;
+          }
+        }
+        for (const edge of edges) {
+          const a = byId.get(edge.source), b = byId.get(edge.target);
+          if (!a || !b) continue;
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const distance = Math.max(1, Math.hypot(dx, dy));
+          const force = (distance - 125) * 0.012 * Math.min(3, edge.weight / maxWeight + 0.5);
+          forces.get(a.id).x += dx / distance * force;
+          forces.get(a.id).y += dy / distance * force;
+          forces.get(b.id).x -= dx / distance * force;
+          forces.get(b.id).y -= dy / distance * force;
+        }
+        const cooling = 0.8 * (1 - step / 150);
+        for (const node of nodes) {
+          const f = forces.get(node.id);
+          node.x = Math.min(w - 35, Math.max(35, node.x + f.x * cooling));
+          node.y = Math.min(h - 35, Math.max(35, node.y + f.y * cooling));
+        }
+      }
+      view = { nodes, edges, maxWeight, scale: 1, x: 0, y: 0 };
+      details.textContent = nodes.length
+        ? `${nodes.length} jurnal ditampilkan; ${edges.length} koneksi memenuhi batas bobot ${minEdge}.`
+        : "Tidak ada koneksi untuk filter ini.";
+      draw();
+    }
+    function fillSummary() {
+      const items = [
+        ["PDF dibaca", DATA.summary.pdf_count],
+        ["Referensi diekstrak", DATA.summary.reference_count],
+        ["Jurnal dalam jaringan", DATA.summary.journal_count],
+        ["Koneksi kositasi", DATA.summary.cocitation_edges]
+      ];
+      summary.innerHTML = items.map(([label, value]) => `<div class="card"><span>${label}</span><strong>${formats.format(value)}</strong></div>`).join("");
+    }
+    function fillRanking() {
+      const list = mode === "cocitation" ? DATA.rankings.cocitation : DATA.rankings.coupling;
+      const rankingList = mode === "directed" ? DATA.rankings.directed : list;
+      document.getElementById("ranking-title").textContent = mode === "cocitation"
+        ? "Jurnal dengan skor kositasi tertinggi"
+        : mode === "coupling"
+          ? "Jurnal dengan skor kopling bibliografis tertinggi"
+          : "Paper/Jurnal dengan sitasi keluar terbanyak";
+      const finalList = mode === "directed" ? rankingList : list;
+      const rankingBodyRows = finalList.slice(0, 50).map((row, i) =>
+        `<tr><td>${i + 1}</td><td>${escapeHtml(cleanName(row.journal))}</td><td class="num">${formats.format(row.score)}</td></tr>`
+      ).join("") || `<tr><td colspan="3">Belum ada data hubungan untuk ditampilkan.</td></tr>`;
+      rankingBody.innerHTML = rankingBodyRows;
+      fillDetail();
+    }
+    function fillDetail() {
+      const isCocitation = mode === "cocitation";
+      if (mode === "directed") {
+        document.getElementById("detail-title").textContent = "Rangkuman Sitasi Berarah (Jurnal → Referensi)";
+        document.getElementById("detail-head").innerHTML = "<tr><th>Rank</th><th>Paper/Jurnal Sumber</th><th class=\"num\">Jumlah Referensi</th></tr>";
+        document.getElementById("detail-body").innerHTML = DATA.rankings.directed.slice(0, 50).map((row, i) =>
+          `<tr><td>${i + 1}</td><td>${escapeHtml(row.journal)}</td><td class="num">${formats.format(row.score)}</td></tr>`
+        ).join("") || '<tr><td colspan="3">Belum ada relasi sitasi berarah.</td></tr>';
+        document.getElementById("download-detail").onclick = () => downloadDetail(DATA.rankings.directed);
+        return;
+      }
+      const rows = DATA.details[mode];
+      document.getElementById("detail-title").textContent = isCocitation
+        ? "Lihat Tabel Detail Kositasi (Co-Citation)"
+        : "Lihat Tabel Detail Kopling Bibliografis";
+      const head = document.getElementById("detail-head");
+      const body = document.getElementById("detail-body");
+      if (isCocitation) {
+        head.innerHTML = "<tr><th>Rank</th><th>Kelompok 2 Paper/Referensi (Ko-Sitasi)</th><th class=\"num\">Frekuensi Dikutip Bersama</th><th>Jurnal 1</th><th>Jurnal 2</th></tr>";
+        body.innerHTML = rows.map((row, i) =>
+          `<tr><td>${i + 1}</td><td>${escapeHtml(row.paper_1)} | ${escapeHtml(row.paper_2)}</td><td class="num">${formats.format(row.cocitation_count)}</td><td>${escapeHtml(row.journal_1)}</td><td>${escapeHtml(row.journal_2)}</td></tr>`
+        ).join("") || `<tr><td colspan="5">Belum ada pasangan kositasi.</td></tr>`;
+      } else {
+        head.innerHTML = "<tr><th>Rank</th><th>Jurnal 1</th><th>Jurnal 2</th><th class=\"num\">Jumlah Referensi Bersama</th></tr>";
+        body.innerHTML = rows.map((row, i) =>
+          `<tr><td>${i + 1}</td><td>${escapeHtml(row.journal_1)}</td><td>${escapeHtml(row.journal_2)}</td><td class="num">${formats.format(row.shared_reference_count)}</td></tr>`
+        ).join("") || `<tr><td colspan="4">Belum ada pasangan kopling bibliografis.</td></tr>`;
+      }
+      document.getElementById("download-detail").onclick = () => downloadDetail(rows);
+    }
+    function downloadDetail(rows) {
+      if (!rows.length) return;
+      const columns = Object.keys(rows[0]);
+      const csvCell = value => {
+        const text = String(value ?? "");
+        return /[",\n]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
+      };
+      const csv = [columns.join(","), ...rows.map(row => columns.map(column => csvCell(row[column])).join(","))].join("\n");
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = mode === "cocitation" ? "hasil_cocitation_jurnal.csv" : "hasil_bibliographic_coupling_jurnal.csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+    let tableMode = "crawled";
+    function downloadCsvRows(rows, fileName) {
+      if (!rows.length) return;
+      const columns = Object.keys(rows[0]);
+      const csvCell = value => {
+        const text = String(value ?? "");
+        return /[",\n]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
+      };
+      const csv = [columns.join(","), ...rows.map(row => columns.map(column => csvCell(row[column])).join(","))].join("\n");
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+    function fillDataTable() {
+      const allRows = DATA.tables[tableMode] || [];
+      const query = document.getElementById("table-search").value.trim().toLowerCase();
+      const rows = query
+        ? allRows.filter(row => Object.values(row).some(value => String(value || "").toLowerCase().includes(query)))
+        : allRows;
+      const columns = rows.length ? Object.keys(rows[0]) : (allRows.length ? Object.keys(allRows[0]) : []);
+      document.getElementById("data-table-head").innerHTML = `<tr><th>No</th>${columns.map(column => `<th>${escapeHtml(column)}</th>`).join("")}</tr>`;
+      document.getElementById("data-table-body").innerHTML = rows.slice(0, 500).map((row, index) =>
+        `<tr><td>${index + 1}</td>${columns.map(column => `<td>${escapeHtml(row[column])}</td>`).join("")}</tr>`
+      ).join("") || '<tr><td colspan="99">Tidak ada data yang sesuai.</td></tr>';
+      document.getElementById("download-table").onclick = () => downloadCsvRows(rows, `hasil_${tableMode}.csv`);
+    }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    }
+    function localPoint(event) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: (event.clientX - rect.left - view.x) / view.scale, y: (event.clientY - rect.top - view.y) / view.scale };
+    }
+    function findNode(event) {
+      const p = localPoint(event);
+      return [...view.nodes].reverse().find(n => Math.hypot(n.x - p.x, n.y - p.y) <= n.radius + 5);
+    }
+    document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => {
+      mode = button.dataset.mode;
+      document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b === button));
+      fillRanking(); initialize();
+    }));
+    [limitInput, searchInput].forEach(input => input.addEventListener("input", initialize));
+    thresholdInput.addEventListener("input", () => {
+      document.getElementById("threshold-label").textContent = thresholdInput.value;
+      initialize();
+    });
+    document.getElementById("fit").addEventListener("click", initialize);
+    canvas.addEventListener("wheel", event => {
+      event.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const px = event.clientX - rect.left, py = event.clientY - rect.top;
+      const factor = event.deltaY < 0 ? 1.12 : 0.89;
+      const next = Math.min(3, Math.max(0.35, view.scale * factor));
+      view.x = px - (px - view.x) * next / view.scale;
+      view.y = py - (py - view.y) * next / view.scale;
+      view.scale = next; draw();
+    }, { passive: false });
+    canvas.addEventListener("pointerdown", event => {
+      const node = findNode(event);
+      drag = node ? { node, moved: false } : { pan: true, x: event.clientX, y: event.clientY };
+      canvas.classList.add("dragging");
+      canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener("pointermove", event => {
+      if (drag?.node) {
+        const p = localPoint(event);
+        drag.node.x = p.x; drag.node.y = p.y; drag.moved = true; draw();
+      } else if (drag?.pan) {
+        view.x += event.clientX - drag.x; view.y += event.clientY - drag.y;
+        drag.x = event.clientX; drag.y = event.clientY; draw();
+      } else {
+        const node = findNode(event);
+        hovered = node?.id || null;
+        canvas.title = node ? `${node.label} — skor ${node.strength}` : "";
+        draw();
+      }
+    });
+    canvas.addEventListener("pointerup", () => {
+      if (drag?.node && !drag.moved) {
+        const node = drag.node;
+        const connections = view.edges.filter(e => e.source === node.id || e.target === node.id).length;
+        const kind = mode === "directed"
+          ? (node.local ? "Paper/jurnal hasil crawling" : "Referensi")
+          : "Jurnal";
+        details.innerHTML = `<strong>${escapeHtml(node.title || node.label)}</strong><br>${kind} · Skor hubungan: ${formats.format(node.strength)} · Koneksi: ${connections}`;
+      }
+      drag = null; canvas.classList.remove("dragging");
+    });
+    document.querySelectorAll("[data-table]").forEach(button => button.addEventListener("click", () => {
+      tableMode = button.dataset.table;
+      document.querySelectorAll("[data-table]").forEach(item => item.classList.toggle("active", item === button));
+      fillDataTable();
+    }));
+    document.getElementById("table-search").addEventListener("input", fillDataTable);
+    window.addEventListener("resize", sizeCanvas);
+    fillSummary();
+    document.getElementById("threshold-label").textContent = thresholdInput.value;
+    sizeCanvas(); fillRanking(); initialize();
+    document.getElementById("crawled-count").textContent = DATA.tables.crawled.length;
+    document.getElementById("references-count").textContent = DATA.tables.references.length;
+    document.getElementById("ranking-count").textContent = DATA.tables.ranking.length;
+    fillDataTable();
+  </script>
+</body>
+</html>

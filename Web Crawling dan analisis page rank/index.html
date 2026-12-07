@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#383838">
+    <title>Graph — PageRank</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Citation Graph beranda">
+        <span>Graph</span>
+      </a>
+      <nav class="top-nav" aria-label="Navigasi utama">
+        <a href="https://citationgraph.org/index.html#about" target="_blank" rel="noopener noreferrer">About</a>
+        <a href="https://citationtree.org/" target="_blank" rel="noopener noreferrer">Citation Tree</a>
+        <a href="https://ocellaris.net/" target="_blank" rel="noopener noreferrer">Ocellaris</a>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <section id="graph-tools" class="toolbar" aria-label="Kontrol graf dan crawling">
+        <div class="toolbar-row primary-tools">
+          <label class="search-box">
+            <span class="sr-only">Cari dalam judul halaman</span>
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="search-titles" type="search" placeholder="search in titles..." autocomplete="off">
+          </label>
+          <label class="range-control">
+            <span class="range-heading"><span>Titles</span></span>
+            <input id="titles-range" type="range" min="0" max="25" value="6" aria-label="Jumlah judul yang ditampilkan">
+          </label>
+          <label class="range-control importance-control">
+            <span class="range-heading"><span>Importance</span></span>
+            <input id="importance-range" type="range" min="0" max="90" value="0" aria-label="Filter PageRank minimum">
+          </label>
+        </div>
+
+        <div class="toolbar-row secondary-tools">
+          <span class="layout-label">Layouts:</span>
+          <div class="layout-buttons" role="group" aria-label="Tata letak graf">
+            <button type="button" class="layout-button active" data-layout="force" aria-pressed="true">Force Atlas</button>
+            <button type="button" class="layout-button" data-layout="clusters" aria-pressed="false">Clusters</button>
+            <button type="button" class="layout-button" data-layout="years" aria-pressed="false">Years</button>
+          </div>
+          <span class="toolbar-divider" aria-hidden="true"></span>
+          <form id="crawl-form" class="crawl-form">
+            <label class="sr-only" for="start-url">URL website untuk crawling</label>
+            <input id="start-url" name="url" type="url" placeholder="https://website-anda.com" autocomplete="url" required>
+            <label class="sr-only" for="max-depth">Kedalaman crawling</label>
+            <select id="max-depth" name="max_depth" aria-label="Kedalaman crawling">
+              <option value="1">1 tingkat</option>
+              <option value="2" selected>2 tingkat</option>
+              <option value="3">3 tingkat</option>
+            </select>
+            <button id="crawl-button" type="submit"><span class="crawl-button-label">Mulai</span><span aria-hidden="true">→</span></button>
+          </form>
+        </div>
+
+        <div id="crawl-status" class="crawl-status" role="status" aria-live="polite" hidden>
+          <div class="progress-track"><div id="progress-bar"></div></div>
+          <div class="status-copy">
+            <span id="status-message">Menyiapkan crawler…</span>
+            <span id="status-count"></span>
+          </div>
+          <div id="current-url"></div>
+        </div>
+        <div id="error-message" class="notice error-notice" role="alert" hidden></div>
+      </section>
+
+      <section class="graph-stage" aria-label="Visualisasi jaringan website">
+        <svg id="graph" viewBox="0 0 1200 760" role="img" aria-label="Graf keterhubungan halaman website"></svg>
+        <div id="zoom-controls" class="zoom-controls" role="group" aria-label="Kontrol zoom graf" hidden>
+          <button id="zoom-out" type="button" aria-label="Perkecil graf">−</button>
+          <output id="zoom-level" aria-live="polite">100%</output>
+          <button id="zoom-in" type="button" aria-label="Perbesar graf">+</button>
+          <button id="zoom-reset" type="button" aria-label="Atur ulang zoom">Reset</button>
+        </div>
+        <div id="empty-graph" class="empty-graph">
+          <span class="empty-icon" aria-hidden="true">↗</span>
+          <strong>Jaringan website Anda akan muncul di sini</strong>
+          <span>Masukkan URL di atas untuk mulai memetakan tautan.</span>
+        </div>
+        <div id="graph-tooltip" class="graph-tooltip" role="status" hidden></div>
+        <aside id="rank-summary" class="rank-summary" hidden aria-live="polite">
+          <span class="summary-label">HALAMAN</span><strong id="page-count">0</strong>
+          <span class="summary-separator"></span>
+          <span class="summary-label">TAUTAN</span><strong id="edge-count">0</strong>
+          <span class="summary-separator"></span>
+          <span class="summary-label">TERATAS</span><strong id="top-page">—</strong>
+          <span id="top-score" class="top-score"></span>
+        </aside>
+        <aside id="top-ten-panel" class="top-ten-panel" hidden aria-labelledby="top-ten-heading">
+          <div class="top-ten-heading">
+            <h2 id="top-ten-heading">Top 10 PageRank</h2>
+            <span id="top-ten-count"></span>
+          </div>
+          <ol id="top-ten-list"></ol>
+        </aside>
+        <div id="crawl-warnings" class="notice warning-notice" hidden>
+          <button id="crawl-warning-toggle" type="button" aria-expanded="false" aria-controls="crawl-warning-list"></button>
+          <ul id="crawl-warning-list" hidden></ul>
+        </div>
+        <button id="export-button" class="export-button" type="button" disabled>
+        <span aria-hidden="true">↓</span> Export GEXF
+        </button>
+        <div class="zoom-hint" aria-hidden="true">Arahkan kursor ke node untuk menyorot koneksinya · Seret area kosong atau garis untuk menggeser · Scroll untuk zoom</div>
+      </section>
+    </main>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

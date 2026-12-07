@@ -5,5 +5,5 @@ services:
       dockerfile: Dockerfile
     image: ppw-citation-dashboard:latest
     ports:
-      - "${DASHBOARD_PORT:-8503}:8503"
+      - "${DASHBOARD_PORT:-9008}:8503"
     restart: unless-stopped
